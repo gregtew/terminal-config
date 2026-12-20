@@ -1,6 +1,6 @@
-# pwsh-config
+# terminal-config
 
-My PowerShell 7 and Windows Terminal setup: a clean two-line prompt with Git status, the One Half Dark color scheme, a Nerd Font with icons, fuzzy search and quick folder jumping. One script sets it all up on a new PC.
+My terminal and shell setup. For now it covers PowerShell 7 and Windows Terminal: a clean two-line prompt with Git status, the One Half Dark color scheme, a Nerd Font with icons, fuzzy search and quick folder jumping. One script sets it all up on a new PC.
 
 ## What you get
 
@@ -44,8 +44,8 @@ My PowerShell 7 and Windows Terminal setup: a clean two-line prompt with Git sta
 2. Open PowerShell 7 (`pwsh`), then clone this repo and run the setup script:
 
    ```powershell
-   git clone https://github.com/gregtew/pwsh-config.git
-   cd pwsh-config
+   git clone https://github.com/gregtew/terminal-config.git
+   cd terminal-config
    ./setup.ps1
    ```
 

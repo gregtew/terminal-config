@@ -82,7 +82,7 @@ else {
     $asset = $release.assets | Where-Object name -eq 'CascadiaCode.zip'
     if (-not $asset) { throw "CascadiaCode.zip was not found in Nerd Fonts release $($release.tag_name)." }
 
-    $work = Join-Path ([IO.Path]::GetTempPath()) "pwsh-config-font-$stamp"
+    $work = Join-Path ([IO.Path]::GetTempPath()) "terminal-config-font-$stamp"
     $null = New-Item -ItemType Directory -Path $work
     try {
         $zip = Join-Path $work 'CascadiaCode.zip'
@@ -96,8 +96,8 @@ else {
 
         Expand-Archive $zip -DestinationPath (Join-Path $work 'fonts')
 
-        if (-not ('PwshConfig.Fonts' -as [type])) {
-            Add-Type -Namespace PwshConfig -Name Fonts -MemberDefinition @'
+        if (-not ('TerminalConfig.Fonts' -as [type])) {
+            Add-Type -Namespace TerminalConfig -Name Fonts -MemberDefinition @'
 [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
 public static extern int AddFontResource(string path);
 [DllImport("user32.dll", CharSet = CharSet.Unicode)]
@@ -122,12 +122,12 @@ public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint msg, IntPtr wPa
             $dest = Join-Path $fontDir $file.Name
             Copy-Item -LiteralPath $file.FullName -Destination $dest -Force
             Set-ItemProperty -Path $fontKey -Name $styles[$style] -Value $dest -Type String
-            $null = [PwshConfig.Fonts]::AddFontResource($dest)
+            $null = [TerminalConfig.Fonts]::AddFontResource($dest)
         }
 
         # Tell open programs that the font list changed
         $result = [IntPtr]::Zero
-        $null = [PwshConfig.Fonts]::SendMessageTimeout([IntPtr]0xffff, 0x001D, [IntPtr]::Zero, [IntPtr]::Zero, 2, 1000, [ref]$result)
+        $null = [TerminalConfig.Fonts]::SendMessageTimeout([IntPtr]0xffff, 0x001D, [IntPtr]::Zero, [IntPtr]::Zero, 2, 1000, [ref]$result)
         Write-Done 'Installed CaskaydiaCove NF (regular, bold, italic, bold italic)'
     }
     finally {
