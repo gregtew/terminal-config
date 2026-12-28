@@ -1,4 +1,6 @@
-# Bash setup (used by Git Bash on Windows)
+# Bash setup (Git Bash on Windows, and Bash on macOS and Linux)
+# On Windows this is ~/.bashrc itself. On macOS and Linux, install.sh copies it to
+# ~/.config/terminal-config/bashrc, and ~/.bashrc loads it from there.
 # Reload after editing:  source ~/.bashrc
 
 # Skip everything below in scripts and other non-interactive shells

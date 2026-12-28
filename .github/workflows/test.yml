@@ -1,0 +1,68 @@
+name: Test setup
+
+on:
+  push:
+    paths-ignore: ['**.md', LICENSE]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The piped run downloads the version being tested, not main
+  TERMINAL_CONFIG_REF: ${{ github.sha }}
+
+jobs:
+  macos:
+    name: macOS
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh tests/test-install.sh
+
+  linux:
+    name: ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: ubuntu:latest
+            prepare: apt-get update -qq && apt-get install -y -qq curl ca-certificates xz-utils zsh
+          - image: debian:stable
+            prepare: apt-get update -qq && apt-get install -y -qq curl ca-certificates xz-utils zsh
+          - image: fedora:latest
+            prepare: dnf install -y -q tar gzip xz gawk zsh
+          - image: archlinux:latest
+            prepare: pacman -Sy --noconfirm --quiet zsh
+          - image: opensuse/tumbleweed
+            prepare: zypper -q install -y curl tar gzip xz gawk zsh
+          - image: alpine:latest
+            prepare: apk add -q curl xz bash zsh
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -e TERMINAL_CONFIG_REF -v "$PWD:/repo:ro" "$IMAGE" sh -c "($PREPARE) >/dev/null && sh /repo/tests/test-install.sh"
+        env:
+          IMAGE: ${{ matrix.image }}
+          PREPARE: ${{ matrix.prepare }}
+
+  scripts:
+    name: Script checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck install.sh
+      - name: PowerShell syntax
+        shell: pwsh
+        run: |
+          $failed = $false
+          foreach ($file in Get-ChildItem -Recurse -Filter *.ps1) {
+            $errors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$null, [ref]$errors)
+            foreach ($e in $errors) { "$($file.Name):$($e.Extent.StartLineNumber): $($e.Message)"; $failed = $true }
+          }
+          if ($failed) { exit 1 }

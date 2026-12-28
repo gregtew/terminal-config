@@ -1,77 +1,109 @@
 # terminal-config
 
-My terminal and shell setup. It covers PowerShell 7, Git Bash, Command Prompt and Windows Terminal: one colorful Starship prompt shared by all the shells, the One Half Dark color scheme, a Nerd Font with icons, fuzzy search and quick folder jumping. One script sets it all up on a new PC.
+My terminal and shell setup for Windows, macOS and Linux: one colorful Starship prompt shared by every shell, a Nerd Font with icons, fuzzy search and quick folder jumping. One command sets it up on a new machine.
+
+## Set up a machine
+
+**macOS or Linux**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/gregtew/terminal-config/main/install.sh | sh
+```
+
+**Windows**, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/gregtew/terminal-config/main/install.ps1 | iex
+```
+
+Then open a new terminal window. Both commands are safe to run again: they skip what's already in place, and back up any file they change as `<file>.bak-<timestamp>`, next to the original.
+
+### What it does on macOS and Linux
+
+- Installs the latest [Starship](https://starship.rs), [fzf](https://github.com/junegunn/fzf) and [zoxide](https://github.com/ajeetdsouza/zoxide) into `~/.local/bin`. It doesn't need admin rights or a package manager, and works on Intel, Apple silicon and ARM machines, including a Raspberry Pi.
+- Installs the font on Macs and Linux desktops. It skips servers, SSH sessions and WSL, which use the font of the computer you connect from.
+- Sets up Bash and Zsh, whichever are installed. It adds one short, marked block to the end of `~/.bashrc` and `~/.zshrc`, and leaves the rest of those files alone.
+
+Set the font in your terminal app to **CaskaydiaCove Nerd Font**, so the icons show up. The colors and background of the terminal window itself are only set up on Windows.
+
+Options go after `sh -s --`, for example:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/gregtew/terminal-config/main/install.sh | sh -s -- --update
+```
+
+| Option | What it does |
+|---|---|
+| `--update` | Gets the latest Starship, fzf and zoxide, even if they're installed |
+| `--font` | Installs the font, even if this doesn't look like a desktop machine |
+| `--no-font` | Doesn't install the font |
+
+To undo it, delete the `terminal-config` block from `~/.bashrc` and `~/.zshrc`.
+
+### What it does on Windows
+
+- Installs PowerShell 7, Git, Starship, fzf, zoxide and [Clink](https://chrisant996.github.io/clink/) with winget, plus two PowerShell modules and the font. Windows asks you to approve some of the installers.
+- Sets up PowerShell 7, Git Bash, Command Prompt and Windows Terminal. Unlike on macOS and Linux, it replaces your PowerShell profile, `~/.bashrc`, `~/.bash_profile` and Windows Terminal settings, after backing them up.
+
+To keep your current Windows Terminal settings, clone the repo and run `./setup.ps1 -SkipTerminalSettings` in PowerShell 7 instead.
 
 ## What you get
 
 **Look**
 
 - A two-line [Starship](https://starship.rs) prompt in colored blocks: operating system, folder, Git branch and status, the language version when a project uses one, Docker context, and the battery when it's low. You type on your own line below, after a green check mark, or a red cross if the last command failed.
-- The One Half Dark color scheme, with a slightly see-through acrylic background.
 - The [CaskaydiaCove Nerd Font](https://www.nerdfonts.com), which is Cascadia Code with icons added.
-- File and folder icons in directory listings, from [Terminal-Icons](https://github.com/devblackops/Terminal-Icons).
+- On Windows, the One Half Dark color scheme with a slightly see-through acrylic background, and file and folder icons in PowerShell, from [Terminal-Icons](https://github.com/devblackops/Terminal-Icons).
 
 **Shortcuts**
 
 | Do this | To | Works in |
 |---|---|---|
-| Start typing | See suggestions from your past commands | PowerShell 7, Command Prompt |
-| Type a few letters, then Up | Find past commands that start with them | PowerShell 7 |
-| Tab | Pick a completion from a menu | PowerShell 7 |
-| Ctrl+R | Fuzzy-search all your past commands ([fzf](https://github.com/junegunn/fzf), plus [PSFzf](https://github.com/kelleyma49/PSFzf) in PowerShell and [clink-fzf](https://github.com/chrisant996/clink-fzf) in Command Prompt) | All |
+| Start typing | See suggestions from your past commands | PowerShell 7, Command Prompt, Zsh |
+| Type a few letters, then Up | Find past commands that start with them | PowerShell 7, Zsh |
+| Tab | Pick a completion from a menu | PowerShell 7, Zsh |
+| Ctrl+R | Fuzzy-search all your past commands | All |
 | Ctrl+T | Fuzzy-find a file and insert its path | All |
-| `z docs` | Jump to a folder you've visited before, in any of the shells ([zoxide](https://github.com/ajeetdsouza/zoxide), plus [clink-zoxide](https://github.com/shunsambongi/clink-zoxide) in Command Prompt) | All |
+| `z docs` | Jump to a folder you've visited before | All |
 | `zi` | Pick a recent folder from a list | All |
+
+"All" means PowerShell 7, Command Prompt, Git Bash, Bash and Zsh.
 
 ## What's in here
 
 | File | What it is |
 |---|---|
-| [`setup.ps1`](setup.ps1) | Installs everything and copies the files below into place |
-| [`powershell/Microsoft.PowerShell_profile.ps1`](powershell/Microsoft.PowerShell_profile.ps1) | The PowerShell 7 profile |
+| [`install.sh`](install.sh) | Sets up macOS and Linux |
+| [`install.ps1`](install.ps1) | Downloads this repo on Windows and runs `setup.ps1` |
+| [`setup.ps1`](setup.ps1) | Sets up Windows |
 | [`starship/starship.toml`](starship/starship.toml) | The Starship prompt, shared by all the shells |
-| [`bash/.bashrc`](bash/.bashrc), [`bash/.bash_profile`](bash/.bash_profile) | The Bash profile: Starship prompt, fuzzy search and folder jumping |
-| [`cmd/starship.lua`](cmd/starship.lua) | Loads the Starship prompt into Command Prompt, through [Clink](https://chrisant996.github.io/clink/) |
+| [`bash/`](bash) | The Bash settings, for Git Bash, macOS and Linux |
+| [`zsh/.zshrc`](zsh/.zshrc) | The Zsh settings, for macOS and Linux |
+| [`powershell/Microsoft.PowerShell_profile.ps1`](powershell/Microsoft.PowerShell_profile.ps1) | The PowerShell 7 profile |
+| [`cmd/starship.lua`](cmd/starship.lua) | Loads the Starship prompt into Command Prompt, through Clink |
 | [`windows-terminal/settings.json`](windows-terminal/settings.json) | Windows Terminal settings: PowerShell 7 as the default, Git Bash in the menu, colors, font and acrylic |
-
-## Set up a new PC
-
-1. Install PowerShell 7 and Git, if you don't have them:
-
-   ```powershell
-   winget install --id Microsoft.PowerShell --exact
-   winget install --id Git.Git --exact
-   ```
-
-2. Open PowerShell 7 (`pwsh`), then clone this repo and run the setup script:
-
-   ```powershell
-   git clone https://github.com/gregtew/terminal-config.git
-   cd terminal-config
-   ./setup.ps1
-   ```
-
-   To keep your current Windows Terminal settings, run `./setup.ps1 -SkipTerminalSettings` instead.
-
-3. Open a new Windows Terminal window.
-
-The script is safe to run again. It skips anything that's already installed, and backs up any file it replaces as `<file>.bak-<timestamp>`, next to the original.
-
-If you downloaded the ZIP instead of cloning, Windows may block the script. Run `Get-ChildItem -Recurse | Unblock-File` in the folder first.
+| [`tests/test-install.sh`](tests/test-install.sh) | Checks `install.sh`. GitHub runs it on macOS, Ubuntu, Debian, Fedora, Arch, openSUSE and Alpine for every change |
 
 ## Customizing
 
 - **Prompt:** edit `~/.config/starship.toml`. Changes show up at the next prompt, in every shell. The [Starship docs](https://starship.rs/config/) list every module and option.
+- **Bash and Zsh on macOS and Linux:** put your own settings in `~/.bashrc` or `~/.zshrc`, outside the `terminal-config` block. The settings from this repo are in `~/.config/terminal-config`.
+- **Git Bash:** edit `~/.bashrc`, and reload it with `source ~/.bashrc`.
 - **PowerShell profile:** open it with `code $PROFILE`, and reload it with `. $PROFILE`.
-- **Bash profile:** edit `~/.bashrc`, and reload it with `source ~/.bashrc`.
-- **Command Prompt:** its scripts are in `%LOCALAPPDATA%\clink`, and `clink set` lists the settings you can change. `setup.ps1` downloads the fzf and zoxide add-ons at pinned versions and checks their hashes.
-- **Terminal:** use Settings > Defaults > Appearance in Windows Terminal.
+- **Command Prompt:** its scripts are in `%LOCALAPPDATA%\clink`, and `clink set` lists the settings you can change.
+- **Windows Terminal:** use Settings > Defaults > Appearance.
+
+To change what every machine gets, edit the files in this repo and push them, then run the setup command again on each machine.
 
 PowerShell 7 takes about 0.8 seconds to start with this profile, so it prints a "Loading personal and system profiles took…" line. That's normal. The icon module loads just after the prompt appears, to keep startup quicker.
 
+## Downloads
+
+Everything comes from each project's official source. `install.sh` checks Starship, fzf, zoxide and the font against the checksums published for them. The add-on scripts for Zsh and Command Prompt are pinned to exact versions and checked by hash.
+
 ## Credits
 
-Built on [Starship](https://starship.rs), [fzf](https://github.com/junegunn/fzf), [PSFzf](https://github.com/kelleyma49/PSFzf), [zoxide](https://github.com/ajeetdsouza/zoxide), [Clink](https://github.com/chrisant996/clink), [clink-fzf](https://github.com/chrisant996/clink-fzf), [clink-zoxide](https://github.com/shunsambongi/clink-zoxide), [Terminal-Icons](https://github.com/devblackops/Terminal-Icons), [Nerd Fonts](https://www.nerdfonts.com) and [Cascadia Code](https://github.com/microsoft/cascadia-code).
+Built on [Starship](https://starship.rs), [fzf](https://github.com/junegunn/fzf), [PSFzf](https://github.com/kelleyma49/PSFzf), [zoxide](https://github.com/ajeetdsouza/zoxide), [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions), [Clink](https://github.com/chrisant996/clink), [clink-fzf](https://github.com/chrisant996/clink-fzf), [clink-zoxide](https://github.com/shunsambongi/clink-zoxide), [Terminal-Icons](https://github.com/devblackops/Terminal-Icons), [Nerd Fonts](https://www.nerdfonts.com) and [Cascadia Code](https://github.com/microsoft/cascadia-code).
 
 ## License
 

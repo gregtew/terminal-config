@@ -1,5 +1,8 @@
 * text=auto
 
-# Bash can't read files with Windows line endings
+# Shells on macOS, Linux and Git Bash can't read files with Windows line endings
+*.sh text eol=lf
 bash/** text eol=lf
 bash/.* text eol=lf
+zsh/** text eol=lf
+zsh/.* text eol=lf
