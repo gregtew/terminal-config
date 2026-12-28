@@ -15,9 +15,17 @@ env:
 
 jobs:
   macos:
-    name: macOS
-    runs-on: macos-latest
+    name: macOS (${{ matrix.chip }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chip: Apple silicon
+            runner: macos-latest
+          - chip: Intel
+            runner: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - run: sh tests/test-install.sh
