@@ -1,12 +1,13 @@
 #Requires -Version 7
 <#
 .SYNOPSIS
-    Sets up PowerShell 7, Git Bash and Windows Terminal the way this repo describes.
+    Sets up PowerShell 7, Git Bash, Command Prompt and Windows Terminal the way this repo describes.
 
 .DESCRIPTION
-    Installs Starship, fzf and zoxide (winget), the PSFzf and Terminal-Icons modules
-    (PowerShell Gallery) and the CaskaydiaCove Nerd Font (for the current user), then copies
-    the Starship config, PowerShell and Bash profiles and Windows Terminal settings into place.
+    Installs Starship, fzf, zoxide and Clink (winget), the PSFzf and Terminal-Icons modules
+    (PowerShell Gallery), the CaskaydiaCove Nerd Font (for the current user) and two Clink
+    add-ons (GitHub), then copies the Starship config, PowerShell and Bash profiles and
+    Windows Terminal settings into place.
 
     Safe to run again: anything already installed is skipped, and any file it replaces
     is backed up first as <file>.bak-<timestamp>.
@@ -41,7 +42,7 @@ function Copy-WithBackup([string]$Source, [string]$Destination) {
         Write-Done "Backed up the old file to $Destination.bak-$stamp"
     }
     Copy-Item -LiteralPath $Source -Destination $Destination
-    Write-Done "Copied $(Split-Path $Source -Leaf) to $dir"
+    Write-Done "Copied $(Split-Path $Destination -Leaf) to $dir"
 }
 
 # --- Command-line tools ---------------------------------------------------------
@@ -53,6 +54,7 @@ $tools = [ordered]@{
     'Starship.Starship'  = 'Starship'
     'junegunn.fzf'       = 'fzf'
     'ajeetdsouza.zoxide' = 'zoxide'
+    'chrisant996.Clink'  = 'Clink'
 }
 foreach ($id in $tools.Keys) {
     $null = winget list --id $id --exact --accept-source-agreements --disable-interactivity
@@ -136,7 +138,7 @@ public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint msg, IntPtr wPa
 }
 
 # --- Prompt and shell profiles --------------------------------------------------
-Write-Step 'Starship prompt (shared by PowerShell and Bash)'
+Write-Step 'Starship prompt (shared by all the shells)'
 Copy-WithBackup "$PSScriptRoot\starship\starship.toml" "$HOME\.config\starship.toml"
 
 Write-Step 'PowerShell profile'
@@ -146,6 +148,48 @@ Copy-WithBackup "$PSScriptRoot\powershell\Microsoft.PowerShell_profile.ps1" (Joi
 Write-Step 'Bash profile'
 Copy-WithBackup "$PSScriptRoot\bash\.bashrc" "$HOME\.bashrc"
 Copy-WithBackup "$PSScriptRoot\bash\.bash_profile" "$HOME\.bash_profile"
+
+# --- Command Prompt -------------------------------------------------------------
+Write-Step 'Command Prompt (through Clink)'
+$clinkDir = "$env:LOCALAPPDATA\clink"
+Copy-WithBackup "$PSScriptRoot\cmd\starship.lua" "$clinkDir\starship.lua"
+
+# Add-ons by other authors, pinned to exact versions and checked by hash.
+# Read through a new version before updating its commit and hash here.
+$addons = @(
+    @{
+        Name = 'fzf.lua'
+        Url  = 'https://raw.githubusercontent.com/chrisant996/clink-fzf/ff037b739613d2fb1e41204ac7c10e625df821bb/fzf.lua'
+        Hash = '6a6695ed0673263d66a4455ecafc7ab5c1f7b019eeab5e69d7203227d3bf6e52'
+    }
+    @{
+        Name = 'zoxide.lua'
+        Url  = 'https://raw.githubusercontent.com/shunsambongi/clink-zoxide/233adf0702b7a249b372a0eb0a0eb5ceb8698e90/zoxide.lua'
+        Hash = 'b799546480f022e930a22031875c95c4df287bf4c1d1ddabf849a70ef1de2ec5'
+    }
+)
+foreach ($addon in $addons) {
+    $dest = Join-Path $clinkDir $addon.Name
+    if ((Test-Path $dest) -and (Get-FileHash $dest).Hash -eq $addon.Hash) { Write-Skip "$dest is already up to date"; continue }
+    $download = Join-Path ([IO.Path]::GetTempPath()) "terminal-config-$stamp-$($addon.Name)"
+    try {
+        Invoke-WebRequest $addon.Url -OutFile $download
+        if ((Get-FileHash $download).Hash -ne $addon.Hash) { throw "$($addon.Name) does not match its expected hash, so it was not installed." }
+        Copy-WithBackup $download $dest
+    }
+    finally {
+        Remove-Item -LiteralPath $download -Force -ErrorAction Ignore
+    }
+}
+
+$clink = "${env:ProgramFiles(x86)}\clink\clink.bat", "$env:ProgramFiles\clink\clink.bat" | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($clink) {
+    $null = & $clink set fzf.default_bindings true
+    Write-Done 'Turned on the Ctrl+R and Ctrl+T shortcuts'
+}
+else {
+    Write-Warning 'Clink was not found in Program Files. Run "clink set fzf.default_bindings true" to turn on Ctrl+R and Ctrl+T.'
+}
 
 # --- Windows Terminal -----------------------------------------------------------
 Write-Step 'Windows Terminal settings'
