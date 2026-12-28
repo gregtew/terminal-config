@@ -1,0 +1,13 @@
+# Ghostty settings (macOS and Linux), matching the Windows Terminal ones.
+# install.sh copies this to ~/.config/ghostty/config.
+# Every option is listed at https://ghostty.org/docs/config/reference
+
+theme = One Half Dark
+font-family = CaskaydiaCove Nerd Font
+
+# Slightly see-through. On Linux, blur only works on some desktops, such as KDE.
+background-opacity = 0.9
+background-blur = true
+
+# Servers often don't know Ghostty yet, so tell them it's a standard terminal over SSH
+shell-integration-features = ssh-env

@@ -28,7 +28,14 @@ jobs:
             runner: macos-15-intel
     steps:
       - uses: actions/checkout@v4
+      - run: brew install --quiet --cask ghostty
       - run: sh tests/test-install.sh
+      - name: Ghostty finds the font (in the real home folder)
+        run: |
+          sh install.sh
+          face=$(/Applications/Ghostty.app/Contents/MacOS/ghostty +show-face --cp=65)
+          echo "$face"
+          echo "$face" | grep -q CaskaydiaCove
 
   linux:
     name: ${{ matrix.image }}
@@ -39,13 +46,13 @@ jobs:
       matrix:
         include:
           - image: ubuntu:latest
-            prepare: apt-get update -qq && apt-get install -y -qq curl ca-certificates xz-utils zsh
+            prepare: apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates xz-utils zsh ghostty
           - image: debian:stable
             prepare: apt-get update -qq && apt-get install -y -qq curl ca-certificates xz-utils zsh
           - image: fedora:latest
             prepare: dnf install -y -q tar gzip xz gawk zsh
           - image: archlinux:latest
-            prepare: pacman -Sy --noconfirm --quiet zsh
+            prepare: pacman -Syu --noconfirm --quiet zsh ghostty
           - image: opensuse/tumbleweed
             prepare: zypper -q install -y curl tar gzip xz gawk zsh
           - image: alpine:latest

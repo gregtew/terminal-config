@@ -27,10 +27,13 @@ Sets up Bash and Zsh on macOS or Linux with the Starship prompt, fuzzy search
 and quick folder jumping.
 
 It installs Starship, fzf and zoxide into ~/.local/bin (no admin rights needed),
-installs the CaskaydiaCove Nerd Font on desktop machines, copies the settings
-into ~/.config, and adds a short block to ~/.bashrc and ~/.zshrc that loads them.
-The rest of those files is left alone, and anything it changes is backed up
-first as <file>.bak-<timestamp>. It's safe to run again.
+copies the settings into ~/.config, and adds a short block to ~/.bashrc and
+~/.zshrc that loads them. The rest of those files is left alone. On desktop
+machines it also installs the CaskaydiaCove Nerd Font and the settings for the
+Ghostty terminal app, but not the app itself.
+
+Anything it changes is backed up first as <file>.bak-<timestamp>. It's safe to
+run again.
 
 Options:
   --update    get the latest Starship, fzf and zoxide, even if they're installed
@@ -137,6 +140,19 @@ detect_platform() {
     fi
 }
 
+no_desktop_reason() { # prints nothing on a Mac or a Linux desktop
+    [ "$OS" = linux ] || return 0
+    if grep -qi microsoft /proc/version 2>/dev/null; then
+        echo "this is WSL, which uses the terminal app and fonts from Windows"
+    elif [ -n "${SSH_CONNECTION:-}" ] || [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+        echo "there's no desktop here, so set it up on the computer you connect from"
+    fi
+}
+
+os_release() { # field of /etc/os-release, such as ID
+    awk -F= -v field="$1" '$1 == field { gsub(/"/, "", $2); print $2; exit }' /etc/os-release 2>/dev/null || true
+}
+
 # --- Where the settings come from: this folder, or GitHub -----------------------
 find_settings() {
     SRC=
@@ -222,15 +238,10 @@ install_font() {
 
     if [ "$FONT" = no ]; then skip "Skipped because of --no-font"; return 0; fi
     if [ -f "$font_dir/CaskaydiaCoveNerdFont-Regular.ttf" ]; then skip "CaskaydiaCove Nerd Font is already installed"; return 0; fi
-    if [ "$FONT" = auto ] && [ "$OS" = linux ]; then
-        if grep -qi microsoft /proc/version 2>/dev/null; then
-            skip "Skipped: this is WSL, which uses the fonts installed in Windows"
-            return 0
-        fi
-        if [ -n "${SSH_CONNECTION:-}" ] || [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
-            skip "Skipped: no desktop here. Install the font on the computer you connect from (--font installs it anyway)"
-            return 0
-        fi
+    reason=$(no_desktop_reason)
+    if [ "$FONT" = auto ] && [ -n "$reason" ]; then
+        skip "Skipped: $reason (--font installs it anyway)"
+        return 0
     fi
 
     tag=$(latest_tag ryanoasis/nerd-fonts)
@@ -250,6 +261,37 @@ install_font() {
     if have fc-cache; then fc-cache -f "$font_dir" >/dev/null 2>&1 || true; fi
     FONT_ADDED=yes
     ok "Installed CaskaydiaCove Nerd Font (regular, bold, italic, bold italic)"
+}
+
+# --- Ghostty terminal app -------------------------------------------------------
+have_ghostty() { have ghostty || [ -d /Applications/Ghostty.app ] || [ -d "$HOME/Applications/Ghostty.app" ]; }
+
+how_to_get_ghostty() {
+    if [ "$OS" = macos ]; then
+        if have brew; then echo "brew install --cask ghostty"; else echo "download it from https://ghostty.org/download"; fi
+        return 0
+    fi
+    case $(os_release ID) in
+        ubuntu)
+            # In Ubuntu's own packages since 26.04
+            release=$(os_release VERSION_ID)
+            case ${release%%.*} in
+                2[6-9] | [3-9][0-9]) echo "sudo apt install ghostty"; return 0 ;;
+            esac ;;
+        arch) echo "sudo pacman -S ghostty"; return 0 ;;
+        opensuse-tumbleweed) echo "sudo zypper install ghostty"; return 0 ;;
+    esac
+    echo "see https://ghostty.org/docs/install/binary"
+}
+
+set_up_ghostty() {
+    reason=$(no_desktop_reason)
+    if [ -n "$reason" ] && ! have_ghostty; then
+        skip "Skipped: $reason"
+        return 0
+    fi
+    copy_with_backup "$SRC/ghostty/config" "${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/config"
+    if ! have_ghostty; then GET_GHOSTTY=$(how_to_get_ghostty); fi
 }
 
 # --- Shell startup files --------------------------------------------------------
@@ -346,6 +388,7 @@ main() {
     trap 'exit 1' HUP INT TERM
     PATH=$BIN_DIR:$PATH
     FONT_ADDED=no
+    GET_GHOSTTY=
     find_settings
 
     step "Command-line tools (into ~/.local/bin)"
@@ -355,6 +398,9 @@ main() {
 
     step "Font: CaskaydiaCove Nerd Font"
     install_font
+
+    step "Ghostty settings (colors, font and see-through background)"
+    set_up_ghostty
 
     step "Starship prompt (shared by all the shells)"
     copy_with_backup "$SRC/starship/starship.toml" "$HOME/.config/starship.toml"
@@ -366,8 +412,12 @@ main() {
     if have zsh; then set_up_zsh; else skip "Zsh is not installed, so this was skipped"; fi
 
     printf '\n%sAll done. Open a new terminal window to see the changes.%s\n' "$CYAN" "$RESET"
+    if [ -n "$GET_GHOSTTY" ]; then
+        printf '\nFor the matching colors and background, use the Ghostty terminal app. Its settings are ready.\n'
+        printf 'To get it: %s\n' "$GET_GHOSTTY"
+    fi
     if [ "$FONT_ADDED" = yes ]; then
-        printf 'Set the font in your terminal app to "CaskaydiaCove Nerd Font", so the icons show up.\n'
+        printf '\nIn any other terminal app, set the font to "CaskaydiaCove Nerd Font", so the icons show up.\n'
     fi
 }
 

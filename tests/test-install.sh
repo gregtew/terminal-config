@@ -69,6 +69,34 @@ check "an unknown option is refused" sh -c '! sh "$1/install.sh" --nope' sh "$re
 if [ "$(uname -s)" = Darwin ]; then fonts=$HOME/Library/Fonts; else fonts=$HOME/.local/share/fonts; fi
 check "the font is installed" test -s "$fonts/CaskaydiaCoveNerdFont-Regular.ttf"
 
+ghostty=
+for candidate in "$(command -v ghostty || true)" /Applications/Ghostty.app/Contents/MacOS/ghostty; do
+    if [ -n "$candidate" ] && [ -x "$candidate" ]; then ghostty=$candidate; break; fi
+done
+ghostty_settings=$HOME/.config/ghostty/config
+if [ -n "$ghostty" ]; then
+    echo "      $("$ghostty" --version 2>/dev/null | head -n 1)"
+    check "Ghostty: accepts the settings" "$ghostty" +validate-config
+    check "Ghostty: has the color theme" sh -c '"$1" +list-themes --plain | grep "^One Half Dark"' sh "$ghostty"
+    # Ask Ghostty what it will use, to be sure it reads this file
+    while read -r line; do
+        check "Ghostty: uses $line" sh -c 'out=$("$1" +show-config | grep "^${2%% =*} ="); echo "$out"; echo "$out" | grep -qF "$2"' sh "$ghostty" "$line"
+    done <<'EOF'
+theme = One Half Dark
+font-family = CaskaydiaCove Nerd Font
+background-opacity = 0.9
+background-blur = true
+EOF
+    # On macOS, fonts only load from the real home folder, so the workflow checks that separately
+    if [ "$(uname -s)" = Linux ]; then
+        check "Ghostty: finds the font" sh -c 'out=$("$1" +show-face --cp=65); echo "$out"; echo "$out" | grep -q CaskaydiaCove' sh "$ghostty"
+    fi
+else
+    check "Ghostty: skipped when there is no desktop" test ! -e "$ghostty_settings"
+    check "Ghostty: on a desktop, says how to get it" sh -c 'out=$(DISPLAY=:0 sh "$1/install.sh"); echo "$out" | grep "To get it: "' sh "$repo"
+    check "Ghostty: on a desktop, its settings are ready" test -s "$ghostty_settings"
+fi
+
 for tool in starship fzf zoxide; do check "$tool runs" "$HOME/.local/bin/$tool" --version; done
 check "Starship accepts the config" sh -c 'out=$(STARSHIP_LOG=warn "$HOME/.local/bin/starship" prompt 2>&1 >/dev/null); test -z "$out" || { echo "$out"; exit 1; }'
 

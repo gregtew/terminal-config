@@ -21,10 +21,20 @@ Then open a new terminal window. Both commands are safe to run again: they skip 
 ### What it does on macOS and Linux
 
 - Installs the latest [Starship](https://starship.rs), [fzf](https://github.com/junegunn/fzf) and [zoxide](https://github.com/ajeetdsouza/zoxide) into `~/.local/bin`. It doesn't need admin rights or a package manager, and works on Intel, Apple silicon and ARM machines, including a Raspberry Pi.
-- Installs the font on Macs and Linux desktops. It skips servers, SSH sessions and WSL, which use the font of the computer you connect from.
+- Installs the font, and the settings for the [Ghostty](https://ghostty.org) terminal app, on Macs and Linux desktops. It skips servers, SSH sessions and WSL, which use the terminal app of the computer you connect from.
 - Sets up Bash and Zsh, whichever are installed. It adds one short, marked block to the end of `~/.bashrc` and `~/.zshrc`, and leaves the rest of those files alone.
 
-Set the font in your terminal app to **CaskaydiaCove Nerd Font**, so the icons show up. The colors and background of the terminal window itself are only set up on Windows.
+It doesn't install Ghostty itself, because that usually needs admin rights on Linux. If it's missing, the script tells you how to get it:
+
+| System | How to get Ghostty |
+|---|---|
+| macOS 13 or later | `brew install --cask ghostty`, or [download it](https://ghostty.org/download) |
+| Ubuntu 26.04 or later | `sudo apt install ghostty` |
+| Arch | `sudo pacman -S ghostty` |
+| openSUSE Tumbleweed | `sudo zypper install ghostty` |
+| Others | See [Ghostty's install guide](https://ghostty.org/docs/install/binary) |
+
+You can use any other terminal app too. Set its font to **CaskaydiaCove Nerd Font**, so the icons show up, and pick its colors yourself. The Mac's built-in Terminal needs macOS 26 or later to show the prompt's colors properly.
 
 Options go after `sh -s --`, for example:
 
@@ -38,7 +48,7 @@ curl -fsSL https://raw.githubusercontent.com/gregtew/terminal-config/main/instal
 | `--font` | Installs the font, even if this doesn't look like a desktop machine |
 | `--no-font` | Doesn't install the font |
 
-To undo it, delete the `terminal-config` block from `~/.bashrc` and `~/.zshrc`.
+To undo it, delete the `terminal-config` block from `~/.bashrc` and `~/.zshrc`, and delete `~/.config/ghostty/config`.
 
 ### What it does on Windows
 
@@ -53,7 +63,8 @@ To keep your current Windows Terminal settings, clone the repo and run `./setup.
 
 - A two-line [Starship](https://starship.rs) prompt in colored blocks: operating system, folder, Git branch and status, the language version when a project uses one, Docker context, and the battery when it's low. You type on your own line below, after a green check mark, or a red cross if the last command failed.
 - The [CaskaydiaCove Nerd Font](https://www.nerdfonts.com), which is Cascadia Code with icons added.
-- On Windows, the One Half Dark color scheme with a slightly see-through acrylic background, and file and folder icons in PowerShell, from [Terminal-Icons](https://github.com/devblackops/Terminal-Icons).
+- The One Half Dark color scheme with a slightly see-through, blurred background, in Windows Terminal and Ghostty. On Linux, the blur only works on some desktops, such as KDE.
+- On Windows, file and folder icons in PowerShell, from [Terminal-Icons](https://github.com/devblackops/Terminal-Icons).
 
 **Shortcuts**
 
@@ -79,6 +90,7 @@ To keep your current Windows Terminal settings, clone the repo and run `./setup.
 | [`starship/starship.toml`](starship/starship.toml) | The Starship prompt, shared by all the shells |
 | [`bash/`](bash) | The Bash settings, for Git Bash, macOS and Linux |
 | [`zsh/.zshrc`](zsh/.zshrc) | The Zsh settings, for macOS and Linux |
+| [`ghostty/config`](ghostty/config) | The Ghostty settings, for macOS and Linux: colors, font and background |
 | [`powershell/Microsoft.PowerShell_profile.ps1`](powershell/Microsoft.PowerShell_profile.ps1) | The PowerShell 7 profile |
 | [`cmd/starship.lua`](cmd/starship.lua) | Loads the Starship prompt into Command Prompt, through Clink |
 | [`windows-terminal/settings.json`](windows-terminal/settings.json) | Windows Terminal settings: PowerShell 7 as the default, Git Bash in the menu, colors, font and acrylic |
@@ -88,6 +100,7 @@ To keep your current Windows Terminal settings, clone the repo and run `./setup.
 
 - **Prompt:** edit `~/.config/starship.toml`. Changes show up at the next prompt, in every shell. The [Starship docs](https://starship.rs/config/) list every module and option.
 - **Bash and Zsh on macOS and Linux:** put your own settings in `~/.bashrc` or `~/.zshrc`, outside the `terminal-config` block. The settings from this repo are in `~/.config/terminal-config`.
+- **Ghostty:** edit `~/.config/ghostty/config`. Its [docs](https://ghostty.org/docs/config/reference) list every option.
 - **Git Bash:** edit `~/.bashrc`, and reload it with `source ~/.bashrc`.
 - **PowerShell profile:** open it with `code $PROFILE`, and reload it with `. $PROFILE`.
 - **Command Prompt:** its scripts are in `%LOCALAPPDATA%\clink`, and `clink set` lists the settings you can change.
@@ -103,7 +116,7 @@ Everything comes from each project's official source. `install.sh` checks Starsh
 
 ## Credits
 
-Built on [Starship](https://starship.rs), [fzf](https://github.com/junegunn/fzf), [PSFzf](https://github.com/kelleyma49/PSFzf), [zoxide](https://github.com/ajeetdsouza/zoxide), [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions), [Clink](https://github.com/chrisant996/clink), [clink-fzf](https://github.com/chrisant996/clink-fzf), [clink-zoxide](https://github.com/shunsambongi/clink-zoxide), [Terminal-Icons](https://github.com/devblackops/Terminal-Icons), [Nerd Fonts](https://www.nerdfonts.com) and [Cascadia Code](https://github.com/microsoft/cascadia-code).
+Built on [Starship](https://starship.rs), [fzf](https://github.com/junegunn/fzf), [PSFzf](https://github.com/kelleyma49/PSFzf), [zoxide](https://github.com/ajeetdsouza/zoxide), [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions), [Ghostty](https://ghostty.org), [Clink](https://github.com/chrisant996/clink), [clink-fzf](https://github.com/chrisant996/clink-fzf), [clink-zoxide](https://github.com/shunsambongi/clink-zoxide), [Terminal-Icons](https://github.com/devblackops/Terminal-Icons), [Nerd Fonts](https://www.nerdfonts.com) and [Cascadia Code](https://github.com/microsoft/cascadia-code).
 
 ## License
 
