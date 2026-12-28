@@ -23,7 +23,7 @@ jobs:
       matrix:
         include:
           - chip: Apple silicon
-            runner: macos-latest
+            runner: macos-26
           - chip: Intel
             runner: macos-15-intel
     steps:
@@ -33,10 +33,7 @@ jobs:
       - name: Ghostty finds the font (in the real home folder)
         run: |
           sh install.sh
-          # These test Macs don't notice new fonts in the home folder, even Homebrew's,
-          # until something changes in the system folder. So put an unrelated font there.
-          sudo cp "/System/Library/Fonts/Supplemental/Andale Mono.ttf" /Library/Fonts/
-          for try in 1 2 3 4 5 6 7 8 9 10; do
+          for try in 1 2 3 4 5; do
             face=$(/Applications/Ghostty.app/Contents/MacOS/ghostty +show-face --cp=65)
             echo "$face"
             case $face in *CaskaydiaCove*) exit 0 ;; esac

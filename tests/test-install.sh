@@ -44,6 +44,14 @@ in_zsh_terminal() { # command, text that must appear
     ' zsh "$1" "$2"
 }
 
+# Stand-in for the tool that registers fonts on a Mac, so that a test run never
+# registers fonts from this throwaway folder. The workflow tests the real one.
+mkdir "$work/stand-ins"
+printf '#!/bin/sh\nfor arg; do case $arg in *.ttf) echo "$arg" >> "%s"; esac; done\n' "$work/registered" > "$work/stand-ins/osascript"
+chmod 755 "$work/stand-ins/osascript"
+PATH=$work/stand-ins:$PATH
+export PATH
+
 # Startup files that already have something in them
 printf 'export KEEP_ME=bash\n' > "$HOME/.bashrc"
 printf 'export KEEP_ME=zsh' > "$HOME/.zshrc" # no newline at the end, on purpose
@@ -68,6 +76,9 @@ check "an unknown option is refused" sh -c '! sh "$1/install.sh" --nope' sh "$re
 
 if [ "$(uname -s)" = Darwin ]; then fonts=$HOME/Library/Fonts; else fonts=$HOME/.local/share/fonts; fi
 check "the font is installed" test -s "$fonts/CaskaydiaCoveNerdFont-Regular.ttf"
+if [ "$(uname -s)" = Darwin ]; then
+    check "macOS is told about all four font files" test "$(sort -u "$work/registered")" = "$(ls "$fonts"/CaskaydiaCoveNerdFont-*.ttf)"
+fi
 
 ghostty=
 for candidate in "$(command -v ghostty || true)" /Applications/Ghostty.app/Contents/MacOS/ghostty; do

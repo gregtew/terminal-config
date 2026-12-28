@@ -231,13 +231,32 @@ install_zoxide() {
 }
 
 # --- Font -----------------------------------------------------------------------
+# Some Macs don't notice new font files by themselves, so tell macOS about them.
+# This does nothing for fonts it already knows.
+register_font() { # font folder
+    [ "$OS" = macos ] || return 0
+    # shellcheck disable=SC2016 # the $ signs are JavaScript
+    osascript -l JavaScript -e '
+        ObjC.import("Foundation");
+        ObjC.bindFunction("CTFontManagerRegisterFontsForURL", ["bool", ["id", "unsigned int", "void *"]]);
+        const forThisUser = 2;
+        function run(files) {
+            files.forEach(file => $.CTFontManagerRegisterFontsForURL($.NSURL.fileURLWithPath(file), forThisUser, null));
+        }
+    ' "$1"/CaskaydiaCoveNerdFont-*.ttf >/dev/null 2>&1 || warn "If the icons don't show up, log out and back in, so macOS notices the font"
+}
+
 install_font() {
     if [ "$OS" = macos ]; then font_dir=$HOME/Library/Fonts
     else font_dir=${XDG_DATA_HOME:-$HOME/.local/share}/fonts
     fi
 
     if [ "$FONT" = no ]; then skip "Skipped because of --no-font"; return 0; fi
-    if [ -f "$font_dir/CaskaydiaCoveNerdFont-Regular.ttf" ]; then skip "CaskaydiaCove Nerd Font is already installed"; return 0; fi
+    if [ -f "$font_dir/CaskaydiaCoveNerdFont-Regular.ttf" ]; then
+        register_font "$font_dir"
+        skip "CaskaydiaCove Nerd Font is already installed"
+        return 0
+    fi
     reason=$(no_desktop_reason)
     if [ "$FONT" = auto ] && [ -n "$reason" ]; then
         skip "Skipped: $reason (--font installs it anyway)"
@@ -259,6 +278,7 @@ install_font() {
         cp "$WORK/font/CaskaydiaCoveNerdFont-$style.ttf" "$font_dir/"
     done
     if have fc-cache; then fc-cache -f "$font_dir" >/dev/null 2>&1 || true; fi
+    register_font "$font_dir"
     FONT_ADDED=yes
     ok "Installed CaskaydiaCove Nerd Font (regular, bold, italic, bold italic)"
 }

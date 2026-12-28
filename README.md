@@ -112,7 +112,7 @@ PowerShell 7 takes about 0.8 seconds to start with this profile, so it prints a 
 
 ## Downloads
 
-Everything comes from each project's official source. `install.sh` checks Starship, fzf, zoxide and the font against the checksums published for them. The add-on scripts for Zsh and Command Prompt are pinned to exact versions and checked by hash.
+Everything comes from each project's official source. `install.sh` checks Starship, fzf, zoxide and the font against the checksums published for them. zoxide's comes from GitHub's API, and if that can't be reached, the script warns you and installs zoxide without the check. The add-on scripts for Zsh and Command Prompt are pinned to exact versions and checked by hash.
 
 ## Credits
 
