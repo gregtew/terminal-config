@@ -23,6 +23,27 @@ check() { # description, command...
 in_bash() { bash -i -c "$1"; }
 in_zsh() { zsh -i -c "$1"; }
 
+# Types a command into Zsh in a real (pseudo) terminal, and checks what appears on screen
+in_zsh_terminal() { # command, text that must appear
+    zsh -f -c '
+        zmodload zsh/zpty || exit 1
+        zpty -b session "TERM=xterm-256color zsh -i"
+        zpty -w session "$1"
+        zpty -w session exit
+        screen="" chunk=""
+        for (( tries = 0; tries < 150; tries++ )); do
+            zpty -rt session chunk
+            case $? in
+                0) screen+=$chunk ;;
+                1) sleep 0.1 ;;
+                *) break ;;
+            esac
+        done
+        print -r -- "$screen"
+        [[ $screen == *"$2"* && $screen != *(can?t change|not found|no such file|insecure|rror:)* ]]
+    ' zsh "$1" "$2"
+}
+
 # Startup files that already have something in them
 printf 'export KEEP_ME=bash\n' > "$HOME/.bashrc"
 printf 'export KEEP_ME=zsh' > "$HOME/.zshrc" # no newline at the end, on purpose
@@ -64,12 +85,14 @@ fi
 if command -v zsh >/dev/null 2>&1; then
     check "Zsh: existing settings are kept" in_zsh '[[ $KEEP_ME == zsh ]]'
     check "Zsh: Starship prompt" in_zsh '(( $+functions[starship_precmd] || $+functions[prompt_starship_precmd] ))'
-    check "Zsh: Ctrl+R and Ctrl+T" in_zsh '[[ $(bindkey "^R") == *fzf-history-widget* && $(bindkey "^T") == *fzf-file-widget* ]]'
+    check "Zsh: works in a real terminal" in_zsh_terminal 'echo works-$((40 + 2))' works-42
+    check "Zsh: Ctrl+R" in_zsh_terminal 'bindkey "^R"' fzf-history-widget
+    check "Zsh: Ctrl+T" in_zsh_terminal 'bindkey "^T"' fzf-file-widget
     check "Zsh: Up searches past commands" in_zsh '[[ $(bindkey "^[[A") == *up-line-or-beginning-search* ]]'
     check "Zsh: suggestions as you type" in_zsh '(( $+functions[_zsh_autosuggest_start] ))'
     check "Zsh: Tab completion is on" in_zsh '(( $+functions[compdef] ))'
     check "Zsh: z and zi" in_zsh 'whence z && whence zi'
-    check "Zsh: starts without errors" sh -c 'out=$(zsh -i -c exit 2>&1); test -z "$out" || { echo "$out"; exit 1; }'
+    check "Zsh: starts without errors when there is no terminal" sh -c 'out=$(zsh -i -c exit 2>&1); test -z "$out" || { echo "$out"; exit 1; }'
 fi
 
 echo
