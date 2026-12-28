@@ -35,7 +35,7 @@ fi
 
 # --- Fuzzy search: Ctrl+R for past commands, Ctrl+T for files ----------------
 # Only in a real terminal: editors sometimes start Zsh without one, and fzf would print warnings.
-if [[ -o zle ]] && (( $+commands[fzf] )); then
+if [[ -n $TTY ]] && (( $+commands[fzf] )); then
     eval "$(fzf --zsh)"
 fi
 
