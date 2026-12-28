@@ -1,17 +1,17 @@
 # terminal-config
 
-My terminal and shell setup. For now it covers PowerShell 7 and Windows Terminal: a clean two-line prompt with Git status, the One Half Dark color scheme, a Nerd Font with icons, fuzzy search and quick folder jumping. One script sets it all up on a new PC.
+My terminal and shell setup. For now it covers PowerShell 7, Git Bash and Windows Terminal: one colorful Starship prompt shared by both shells, the One Half Dark color scheme, a Nerd Font with icons, fuzzy search and quick folder jumping. One script sets it all up on a new PC.
 
 ## What you get
 
 **Look**
 
-- A two-line [Oh My Posh](https://ohmyposh.dev) prompt. The top line shows the folder and Git branch (`*` means uncommitted changes, and arrows show commits ahead of or behind the remote). The right side shows the exit code of a failed command, how long slow commands took, and the time. You type on your own line below.
+- A two-line [Starship](https://starship.rs) prompt in colored blocks: operating system, folder, Git branch and status, the language version when a project uses one, Docker context, and the battery when it's low. You type on your own line below, after a green check mark, or a red cross if the last command failed.
 - The One Half Dark color scheme, with a slightly see-through acrylic background.
 - The [CaskaydiaCove Nerd Font](https://www.nerdfonts.com), which is Cascadia Code with icons added.
 - File and folder icons in directory listings, from [Terminal-Icons](https://github.com/devblackops/Terminal-Icons).
 
-**Shortcuts**
+**Shortcuts in PowerShell 7**
 
 | Do this | To |
 |---|---|
@@ -29,8 +29,9 @@ My terminal and shell setup. For now it covers PowerShell 7 and Windows Terminal
 |---|---|
 | [`setup.ps1`](setup.ps1) | Installs everything and copies the files below into place |
 | [`powershell/Microsoft.PowerShell_profile.ps1`](powershell/Microsoft.PowerShell_profile.ps1) | The PowerShell 7 profile |
-| [`powershell/clean-two-line.omp.json`](powershell/clean-two-line.omp.json) | The Oh My Posh prompt theme |
-| [`windows-terminal/settings.json`](windows-terminal/settings.json) | Windows Terminal settings: PowerShell 7 as the default, colors, font and acrylic |
+| [`starship/starship.toml`](starship/starship.toml) | The Starship prompt, shared by PowerShell and Bash |
+| [`bash/.bashrc`](bash/.bashrc), [`bash/.bash_profile`](bash/.bash_profile) | The Bash profile, which loads the Starship prompt |
+| [`windows-terminal/settings.json`](windows-terminal/settings.json) | Windows Terminal settings: PowerShell 7 as the default, Git Bash in the menu, colors, font and acrylic |
 
 ## Set up a new PC
 
@@ -59,15 +60,16 @@ If you downloaded the ZIP instead of cloning, Windows may block the script. Run 
 
 ## Customizing
 
-- **Prompt:** edit `clean-two-line.omp.json`, next to your profile. The [Oh My Posh docs](https://ohmyposh.dev/docs) list every segment and option.
-- **Profile:** open it with `code $PROFILE`, and reload it with `. $PROFILE`.
+- **Prompt:** edit `~/.config/starship.toml`. Changes show up at the next prompt, in every shell. The [Starship docs](https://starship.rs/config/) list every module and option.
+- **PowerShell profile:** open it with `code $PROFILE`, and reload it with `. $PROFILE`.
+- **Bash profile:** edit `~/.bashrc`, and reload it with `source ~/.bashrc`.
 - **Terminal:** use Settings > Defaults > Appearance in Windows Terminal.
 
 PowerShell 7 takes about 0.8 seconds to start with this profile, so it prints a "Loading personal and system profiles took…" line. That's normal. The icon module loads just after the prompt appears, to keep startup quicker.
 
 ## Credits
 
-Built on [Oh My Posh](https://ohmyposh.dev), [fzf](https://github.com/junegunn/fzf), [PSFzf](https://github.com/kelleyma49/PSFzf), [zoxide](https://github.com/ajeetdsouza/zoxide), [Terminal-Icons](https://github.com/devblackops/Terminal-Icons), [Nerd Fonts](https://www.nerdfonts.com) and [Cascadia Code](https://github.com/microsoft/cascadia-code).
+Built on [Starship](https://starship.rs), [fzf](https://github.com/junegunn/fzf), [PSFzf](https://github.com/kelleyma49/PSFzf), [zoxide](https://github.com/ajeetdsouza/zoxide), [Terminal-Icons](https://github.com/devblackops/Terminal-Icons), [Nerd Fonts](https://www.nerdfonts.com) and [Cascadia Code](https://github.com/microsoft/cascadia-code).
 
 ## License
 

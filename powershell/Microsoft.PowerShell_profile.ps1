@@ -5,8 +5,9 @@
 if ([Console]::IsOutputRedirected -or [Console]::IsInputRedirected) { return }
 
 # --- Prompt -----------------------------------------------------------------
-if (Get-Command oh-my-posh -ErrorAction Ignore) {
-    oh-my-posh init pwsh --config "$PSScriptRoot\clean-two-line.omp.json" | Invoke-Expression
+# Starship reads ~/.config/starship.toml, which Bash uses too.
+if (Get-Command starship -ErrorAction Ignore) {
+    Invoke-Expression (& starship init powershell)
 }
 
 # --- Command line editing ---------------------------------------------------

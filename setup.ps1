@@ -1,12 +1,12 @@
 #Requires -Version 7
 <#
 .SYNOPSIS
-    Sets up PowerShell 7 and Windows Terminal the way this repo describes.
+    Sets up PowerShell 7, Git Bash and Windows Terminal the way this repo describes.
 
 .DESCRIPTION
-    Installs Oh My Posh, fzf and zoxide (winget), the PSFzf and Terminal-Icons modules
+    Installs Starship, fzf and zoxide (winget), the PSFzf and Terminal-Icons modules
     (PowerShell Gallery) and the CaskaydiaCove Nerd Font (for the current user), then copies
-    the profile, prompt theme and Windows Terminal settings into place.
+    the Starship config, PowerShell and Bash profiles and Windows Terminal settings into place.
 
     Safe to run again: anything already installed is skipped, and any file it replaces
     is backed up first as <file>.bak-<timestamp>.
@@ -50,9 +50,9 @@ if (-not (Get-Command winget -ErrorAction Ignore)) {
     throw 'winget was not found. Install "App Installer" from the Microsoft Store, then run this again.'
 }
 $tools = [ordered]@{
-    'JanDeDobbeleer.OhMyPosh' = 'Oh My Posh'
-    'junegunn.fzf'            = 'fzf'
-    'ajeetdsouza.zoxide'      = 'zoxide'
+    'Starship.Starship'  = 'Starship'
+    'junegunn.fzf'       = 'fzf'
+    'ajeetdsouza.zoxide' = 'zoxide'
 }
 foreach ($id in $tools.Keys) {
     $null = winget list --id $id --exact --accept-source-agreements --disable-interactivity
@@ -135,11 +135,17 @@ public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint msg, IntPtr wPa
     }
 }
 
-# --- Profile and prompt theme ---------------------------------------------------
-Write-Step 'PowerShell profile and prompt theme'
+# --- Prompt and shell profiles --------------------------------------------------
+Write-Step 'Starship prompt (shared by PowerShell and Bash)'
+Copy-WithBackup "$PSScriptRoot\starship\starship.toml" "$HOME\.config\starship.toml"
+
+Write-Step 'PowerShell profile'
 $profileDir = Split-Path $PROFILE.CurrentUserAllHosts
 Copy-WithBackup "$PSScriptRoot\powershell\Microsoft.PowerShell_profile.ps1" (Join-Path $profileDir 'Microsoft.PowerShell_profile.ps1')
-Copy-WithBackup "$PSScriptRoot\powershell\clean-two-line.omp.json" (Join-Path $profileDir 'clean-two-line.omp.json')
+
+Write-Step 'Bash profile'
+Copy-WithBackup "$PSScriptRoot\bash\.bashrc" "$HOME\.bashrc"
+Copy-WithBackup "$PSScriptRoot\bash\.bash_profile" "$HOME\.bash_profile"
 
 # --- Windows Terminal -----------------------------------------------------------
 Write-Step 'Windows Terminal settings'

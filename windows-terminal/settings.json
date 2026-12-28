@@ -67,6 +67,14 @@
                 "hidden": false,
                 "name": "PowerShell",
                 "source": "Windows.Terminal.PowershellCore"
+            },
+            {
+                "commandline": "\"%PROGRAMFILES%\\Git\\bin\\bash.exe\" --login -i",
+                "guid": "{d10a6d12-68b7-493c-a835-8c74d23e263e}",
+                "hidden": false,
+                "icon": "%PROGRAMFILES%\\Git\\ucrt64\\share\\git\\git-for-windows.ico",
+                "name": "Git Bash",
+                "startingDirectory": "%USERPROFILE%"
             }
         ]
     },
